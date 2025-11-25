@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juego de la Rana - Recta Numérica</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(to bottom, #87CEEB 0%, #E0F6FF 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 10px;
+            overflow: hidden;
+        }
+
+        #gameContainer {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            max-width: 95vw;
+        }
+
+        #gameCanvas {
+            border: 4px solid #2E8B57;
+            border-radius: 15px;
+            background: linear-gradient(to bottom, #4A90E2 0%, #7CB9E8 50%, #90EE90 100%);
+            display: block;
+            margin: 0 auto;
+            touch-action: none;
+            max-width: 100%;
+            height: auto;
+        }
+
+        #scoreBoard {
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 24px;
+            color: #2E8B57;
+            font-weight: bold;
+        }
+
+        #instruction {
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 28px;
+            color: #FF6347;
+            font-weight: bold;
+            min-height: 40px;
+            background: rgba(255, 255, 255, 0.7);
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            max-width: 90%;
+        }
+
+        .modal-content h2 {
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+
+        .modal-content p {
+            font-size: 24px;
+            margin: 10px 0;
+        }
+
+        .modal-content button {
+            margin-top: 20px;
+            padding: 15px 30px;
+            font-size: 24px;
+            background-color: #2E8B57;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: 'Comic Sans MS', cursive;
+        }
+
+        .modal-content button:hover {
+            background-color: #228B22;
+        }
+
+        .success {
+            color: #2E8B57;
+        }
+
+        .error {
+            color: #FF6347;
+        }
+
+        #musicToggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            font-size: 20px;
+            background-color: #2E8B57;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: 'Comic Sans MS', cursive;
+            z-index: 100;
+        }
+
+        #musicToggle:hover {
+            background-color: #228B22;
+        }
+    </style>
+</head>
+<body>
+    <button id="musicToggle" onclick="toggleMusic()">🔊 Música</button>
+    
+    <div id="gameContainer">
+        <div id="scoreBoard">Puntos: <span id="score">0</span></div>
+        <div id="instruction"></div>
+        <canvas id="gameCanvas" width="1200" height="400"></canvas>
+    </div>
+
+    <audio id="bgMusic" loop>
+        <source src="https://www.bensound.com/bensound-music/bensound-buddy.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <h2 id="modalTitle"></h2>
+            <p id="modalMessage"></p>
+            <button onclick="closeModal()">Continuar</button>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreElement = document.getElementById('score');
+        const instructionElement = document.getElementById('instruction');
+        const modal = document.getElementById('modal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalMessage = document.getElementById('modalMessage');
+
+        let score = 0;
+        let frogPosition = 0;
+        let targetPosition = 0;
+        let currentChallenge = null;
+        let isAnimating = false;
+
+        const LEAF_SPACING = 55;
+        const LEAF_START_X = 50;
+        const LEAF_Y = 200;
+        const LEAF_RADIUS = 25;
+
+        const bgMusic = document.getElementById('bgMusic');
+        let isMusicPlaying = false;
+        let frogEmotion = 'normal'; // normal, happy, sad
+        let musicInitialized = false;
+
+        // Control de música
+        function toggleMusic() {
+            if (!musicInitialized) {
+                bgMusic.volume = 0.3;
+                musicInitialized = true;
+            }
+            
+            if (isMusicPlaying) {
+                bgMusic.pause();
+                isMusicPlaying = false;
+                document.getElementById('musicToggle').textContent = '🔇 Música';
+            } else {
+                bgMusic.play().then(() => {
+                    isMusicPlaying = true;
+                    document.getElementById('musicToggle').textContent = '🔊 Música';
+                }).catch(err => {
+                    console.log('Error al reproducir música:', err);
+                    alert('Haz clic en el botón 🔊 Música para activar el sonido');
+                });
+            }
+        }
+
+        // Iniciar música al primer clic en el canvas
+        function initMusicOnFirstClick() {
+            if (!musicInitialized) {
+                bgMusic.volume = 0.3;
+                bgMusic.play().then(() => {
+                    isMusicPlaying = true;
+                    musicInitialized = true;
+                    document.getElementById('musicToggle').textContent = '🔊 Música';
+                }).catch(err => {
+                    console.log('Música requiere interacción del usuario');
+                });
+            }
+        }
+
+        // Dibujar hoja (nenúfar)
+        function drawLeaf(x, y, number, isFrogHere = false) {
+            // Hoja verde
+            ctx.fillStyle = '#2E7D32';
+            ctx.beginPath();
+            ctx.ellipse(x, y, 30, 20, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Borde más oscuro
+            ctx.strokeStyle = '#1B5E20';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Número en la hoja - Si la rana está aquí, mostrar arriba
+            if (isFrogHere) {
+                // Número arriba con fondo
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+                ctx.beginPath();
+                ctx.arc(x, y - 45, 18, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.strokeStyle = '#2E8B57';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                
+                ctx.fillStyle = '#2E8B57';
+                ctx.font = 'bold 22px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(number, x, y - 45);
+            } else {
+                // Número en la hoja
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 20px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(number, x, y);
+            }
+        }
+
+        // Dibujar rana con emociones
+        function drawFrog(x, y, emotion = 'normal') {
+            // Cuerpo
+            ctx.fillStyle = '#4CAF50';
+            ctx.beginPath();
+            ctx.ellipse(x, y, 20, 15, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Ojos
+            ctx.fillStyle = 'white';
+            ctx.beginPath();
+            ctx.arc(x - 8, y - 8, 6, 0, Math.PI * 2);
+            ctx.arc(x + 8, y - 8, 6, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Pupilas
+            ctx.fillStyle = 'black';
+            ctx.beginPath();
+            if (emotion === 'happy') {
+                // Ojos cerrados felices
+                ctx.fillRect(x - 11, y - 8, 6, 2);
+                ctx.fillRect(x + 5, y - 8, 6, 2);
+            } else if (emotion === 'sad') {
+                // Pupilas tristes
+                ctx.arc(x - 8, y - 6, 3, 0, Math.PI * 2);
+                ctx.arc(x + 8, y - 6, 3, 0, Math.PI * 2);
+                ctx.fill();
+            } else {
+                // Pupilas normales
+                ctx.arc(x - 8, y - 8, 3, 0, Math.PI * 2);
+                ctx.arc(x + 8, y - 8, 3, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Boca
+            ctx.strokeStyle = '#2E7D32';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            if (emotion === 'happy') {
+                // Sonrisa grande
+                ctx.arc(x, y + 2, 8, 0.2, Math.PI - 0.2);
+            } else if (emotion === 'sad') {
+                // Boca triste
+                ctx.arc(x, y + 10, 8, Math.PI + 0.2, Math.PI * 2 - 0.2);
+            } else {
+                // Boca normal
+                ctx.moveTo(x - 6, y + 5);
+                ctx.lineTo(x + 6, y + 5);
+            }
+            ctx.stroke();
+
+            // Patas delanteras
+            ctx.strokeStyle = '#4CAF50';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(x - 15, y + 5);
+            ctx.lineTo(x - 25, y + 15);
+            ctx.moveTo(x + 15, y + 5);
+            ctx.lineTo(x + 25, y + 15);
+            ctx.stroke();
+
+            // Efecto de salto si está feliz
+            if (emotion === 'happy') {
+                ctx.fillStyle = 'rgba(255, 215, 0, 0.5)';
+                ctx.beginPath();
+                ctx.arc(x - 15, y - 15, 5, 0, Math.PI * 2);
+                ctx.arc(x + 15, y - 15, 5, 0, Math.PI * 2);
+                ctx.arc(x, y - 20, 6, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // Dibujar escena
+        function drawScene() {
+            // Limpiar canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Dibujar agua con ondas
+            ctx.fillStyle = '#4A90E2';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Ondas decorativas
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+            ctx.lineWidth = 2;
+            for (let i = 0; i < 5; i++) {
+                ctx.beginPath();
+                ctx.arc(100 + i * 200, 50 + i * 30, 30, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            // Dibujar todas las hojas (0 a 20)
+            for (let i = 0; i <= 20; i++) {
+                const x = LEAF_START_X + (i * LEAF_SPACING);
+                const isFrogHere = Math.round(frogPosition) === i;
+                drawLeaf(x, LEAF_Y, i, isFrogHere);
+            }
+
+            // Dibujar rana en su posición actual con emoción
+            const frogX = LEAF_START_X + (frogPosition * LEAF_SPACING);
+            drawFrog(frogX, LEAF_Y, frogEmotion);
+        }
+
+        // Generar desafío
+        function generateChallenge() {
+            const operations = [
+                { type: 'adelante', step: 1, text: 'Avanza +1' },
+                { type: 'adelante', step: 2, text: 'Avanza +2' },
+                { type: 'adelante', step: 3, text: 'Avanza +3' },
+                { type: 'adelante', step: 4, text: 'Avanza +4' },
+                { type: 'adelante', step: 5, text: 'Avanza +5' },
+                { type: 'adelante', step: 6, text: 'Avanza +6' },
+                { type: 'adelante', step: 7, text: 'Avanza +7' },
+                { type: 'adelante', step: 8, text: 'Avanza +8' },
+                { type: 'atras', step: 1, text: 'Retrocede -1' },
+                { type: 'atras', step: 2, text: 'Retrocede -2' },
+                { type: 'atras', step: 3, text: 'Retrocede -3' },
+                { type: 'atras', step: 4, text: 'Retrocede -4' }
+            ];
+
+            // Filtrar operaciones válidas según la posición actual
+            const validOps = operations.filter(op => {
+                if (op.type === 'adelante') {
+                    return frogPosition + op.step <= 20;
+                } else {
+                    return frogPosition - op.step >= 0;
+                }
+            });
+
+            if (validOps.length === 0) return null;
+
+            currentChallenge = validOps[Math.floor(Math.random() * validOps.length)];
+            
+            if (currentChallenge.type === 'adelante') {
+                targetPosition = frogPosition + currentChallenge.step;
+            } else {
+                targetPosition = frogPosition - currentChallenge.step;
+            }
+
+            instructionElement.textContent = currentChallenge.text;
+        }
+
+        // Animar movimiento de la rana
+        function animateFrog(toPosition, callback) {
+            isAnimating = true;
+            const startPos = frogPosition;
+            const distance = toPosition - startPos;
+            const steps = Math.abs(distance) * 10;
+            let currentStep = 0;
+
+            function animate() {
+                if (currentStep < steps) {
+                    frogPosition = startPos + (distance * (currentStep / steps));
+                    drawScene();
+                    currentStep++;
+                    requestAnimationFrame(animate);
+                } else {
+                    frogPosition = toPosition;
+                    drawScene();
+                    isAnimating = false;
+                    if (callback) callback();
+                }
+            }
+
+            animate();
+        }
+
+        // Manejar toque/click en hoja
+        function handleLeafClick(event) {
+            if (isAnimating) return;
+
+            // Iniciar música en el primer clic
+            initMusicOnFirstClick();
+
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            
+            const x = (event.clientX - rect.left) * scaleX || (event.touches[0].clientX - rect.left) * scaleX;
+            const y = (event.clientY - rect.top) * scaleY || (event.touches[0].clientY - rect.top) * scaleY;
+
+            // Detectar en qué hoja se hizo clic
+            for (let i = 0; i <= 20; i++) {
+                const leafX = LEAF_START_X + (i * LEAF_SPACING);
+                const distance = Math.sqrt(Math.pow(x - leafX, 2) + Math.pow(y - LEAF_Y, 2));
+
+                if (distance < LEAF_RADIUS) {
+                    checkAnswer(i);
+                    break;
+                }
+            }
+        }
+
+        // Verificar respuesta
+        function checkAnswer(clickedPosition) {
+            animateFrog(clickedPosition, () => {
+                if (clickedPosition === targetPosition) {
+                    // Rana feliz
+                    frogEmotion = 'happy';
+                    drawScene();
+                    
+                    score += 10;
+                    scoreElement.textContent = score;
+                    
+                    setTimeout(() => {
+                        showModal('¡Correcto! 🎉', `La rana llegó al número ${clickedPosition}`, 'success');
+                        frogEmotion = 'normal';
+                    }, 800);
+                } else {
+                    // Rana triste
+                    frogEmotion = 'sad';
+                    drawScene();
+                    
+                    setTimeout(() => {
+                        showModal('Incorrecto 😢', `Debías llegar al ${targetPosition}, pero llegaste al ${clickedPosition}`, 'error');
+                        frogEmotion = 'normal';
+                    }, 800);
+                }
+            });
+        }
+
+        // Mostrar modal
+        function showModal(title, message, type) {
+            modalTitle.textContent = title;
+            modalTitle.className = type;
+            modalMessage.textContent = message;
+            modal.style.display = 'flex';
+        }
+
+        // Cerrar modal
+        function closeModal() {
+            modal.style.display = 'none';
+            generateChallenge();
+        }
+
+        // Event listeners
+        canvas.addEventListener('click', handleLeafClick);
+        canvas.addEventListener('touchstart', handleLeafClick);
+
+        // Inicializar juego
+        drawScene();
+        generateChallenge();
+    </script>
+</body>
+</html>

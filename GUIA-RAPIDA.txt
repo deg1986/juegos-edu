@@ -1,0 +1,182 @@
+═══════════════════════════════════════════════════════════════════
+  🎮 GUÍA RÁPIDA - CÓMO PUBLICAR TU SITIO DE JUEGOS EDUCATIVOS 🎮
+═══════════════════════════════════════════════════════════════════
+
+📦 PASO 1: PREPARAR LOS ARCHIVOS
+─────────────────────────────────────────────────────────────────
+
+Ya tienes descargados:
+✅ index.html (menú principal)
+✅ Los 5 archivos de juegos HTML
+
+Coloca todos los archivos en UNA MISMA CARPETA:
+
+    Mi-Sitio-Juegos/
+    ├── index.html
+    ├── juego_auto_personas.html
+    ├── piramide_matematicas.html
+    ├── memotest-1.html
+    ├── juego_rana_matematicas.html
+    └── biblioteca-laberinto-3-dificultades.html
+
+
+═══════════════════════════════════════════════════════════════════
+  🚀 OPCIÓN 1: NETLIFY (LA MÁS FÁCIL - 2 MINUTOS)
+═══════════════════════════════════════════════════════════════════
+
+1. Ve a: https://app.netlify.com/drop
+
+2. Arrastra la carpeta "Mi-Sitio-Juegos" a la página
+
+3. ¡LISTO! Tu sitio estará en línea
+
+   URL será algo como: https://nombre-random.netlify.app
+
+4. (Opcional) Cambia el nombre en Site Settings
+
+
+═══════════════════════════════════════════════════════════════════
+  🐙 OPCIÓN 2: GITHUB PAGES (GRATIS, MÁS PROFESIONAL)
+═══════════════════════════════════════════════════════════════════
+
+PARTE A - Crear el Repositorio:
+
+1. Ve a: https://github.com
+   - Si no tienes cuenta, créala (gratis)
+
+2. Click en el botón verde "New" (nuevo repositorio)
+
+3. Nombre del repositorio: juegos-educativos
+
+4. Marca como "Public" (público)
+
+5. Click "Create repository"
+
+
+PARTE B - Subir los Archivos:
+
+Método Visual (más fácil):
+
+1. En tu repositorio nuevo, click en "uploading an existing file"
+
+2. Arrastra los 6 archivos HTML
+
+3. Scroll abajo y click "Commit changes"
+
+
+Método con Git (si conoces):
+
+1. Abre terminal en la carpeta "Mi-Sitio-Juegos"
+
+2. Ejecuta:
+   git init
+   git add .
+   git commit -m "Initial commit"
+   git branch -M main
+   git remote add origin https://github.com/TU-USUARIO/juegos-educativos.git
+   git push -u origin main
+
+
+PARTE C - Activar GitHub Pages:
+
+1. En tu repositorio, ve a "Settings" (arriba derecha)
+
+2. En el menú izquierdo, busca "Pages"
+
+3. En "Source", selecciona "main" branch
+
+4. Click "Save"
+
+5. Espera 1-2 minutos
+
+6. Tu sitio estará en:
+   https://TU-USUARIO.github.io/juegos-educativos
+
+
+═══════════════════════════════════════════════════════════════════
+  ▲ OPCIÓN 3: VERCEL (GRATIS, RÁPIDO)
+═══════════════════════════════════════════════════════════════════
+
+1. Ve a: https://vercel.com/new
+
+2. Opción A: Importa desde GitHub (si usaste GitHub)
+   
+   Opción B: Sube los archivos directamente
+
+3. Click "Deploy"
+
+4. Tu sitio estará en: https://nombre.vercel.app
+
+
+═══════════════════════════════════════════════════════════════════
+  📱 OPCIÓN 4: HOSTING TRADICIONAL GRATUITO
+═══════════════════════════════════════════════════════════════════
+
+InfinityFree (Gratis, sin anuncios):
+
+1. Ve a: https://infinityfree.net
+
+2. Crea cuenta gratis
+
+3. Crea un sitio web
+
+4. Usa el File Manager para subir los archivos HTML
+
+5. Tu sitio estará en: http://tu-sitio.epizy.com
+
+
+═══════════════════════════════════════════════════════════════════
+  ✅ RECOMENDACIÓN FINAL
+═══════════════════════════════════════════════════════════════════
+
+Para uso personal/familiar:
+→ NETLIFY (lo más fácil, 2 minutos)
+
+Para compartir públicamente:
+→ GITHUB PAGES (gratis, profesional, URL permanente)
+
+Para producción seria:
+→ VERCEL (rápido, buena performance)
+
+
+═══════════════════════════════════════════════════════════════════
+  🎯 DESPUÉS DE PUBLICAR
+═══════════════════════════════════════════════════════════════════
+
+✓ Prueba todos los juegos en diferentes dispositivos
+✓ Verifica que los sonidos funcionen
+✓ Prueba en móvil y tablet
+✓ Comparte la URL con familiares/amigos
+
+
+═══════════════════════════════════════════════════════════════════
+  ⚠️ SOLUCIÓN DE PROBLEMAS
+═══════════════════════════════════════════════════════════════════
+
+Problema: Los juegos no cargan
+→ Verifica que TODOS los archivos estén en la misma carpeta
+→ Los nombres de archivo deben coincidir exactamente
+
+Problema: No se escucha el audio
+→ Los audios externos dependen de conexión a internet
+→ Algunos navegadores bloquean audio automático
+
+Problema: No funciona en móvil
+→ Todos los juegos son responsive, prueba otro navegador
+→ Actualiza el navegador móvil
+
+
+═══════════════════════════════════════════════════════════════════
+  📞 PRÓXIMOS PASOS
+═══════════════════════════════════════════════════════════════════
+
+1. Descarga TODOS los archivos HTML que subiste
+2. Colócalos en una carpeta
+3. Elige una opción de hosting (recomiendo Netlify)
+4. Sigue los pasos de la opción elegida
+5. ¡Tu sitio estará online en minutos!
+
+
+═══════════════════════════════════════════════════════════════════
+  🎉 ¡DISFRUTA TU SITIO DE JUEGOS EDUCATIVOS!
+═══════════════════════════════════════════════════════════════════

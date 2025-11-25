@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pirámide Matemática</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .level-selector {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .level-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 8px;
+            background: #e0e0e0;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .level-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .level-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .info {
+            display: flex;
+            gap: 15px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .score {
+            color: #4CAF50;
+        }
+
+        .timer {
+            color: #ff6b6b;
+        }
+
+        .pyramid {
+            margin: 30px auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pyramid-row {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .cell {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid #667eea;
+            border-radius: 10px;
+            font-size: 20px;
+            font-weight: bold;
+            background: #f0f0f0;
+            position: relative;
+        }
+
+        .cell.filled {
+            background: #ffd93d;
+        }
+
+        .cell.empty {
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .cell.empty:hover {
+            background: #e3f2fd;
+            transform: scale(1.1);
+        }
+
+        .cell.correct {
+            background: #81c784;
+            animation: pulse 0.5s;
+        }
+
+        .cell.incorrect {
+            background: #e57373;
+            animation: shake 0.5s;
+        }
+
+        .operator {
+            font-size: 24px;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .options {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .option-btn {
+            width: 60px;
+            height: 60px;
+            border: 3px solid #764ba2;
+            border-radius: 10px;
+            background: #ffd93d;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .option-btn:hover {
+            transform: scale(1.1);
+            background: #ffed4e;
+        }
+
+        .option-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .message {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 20px;
+            min-height: 30px;
+            color: #667eea;
+        }
+
+        .next-btn {
+            display: block;
+            margin: 20px auto;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 10px;
+            background: #4CAF50;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .next-btn:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        @media (max-width: 480px) {
+            .cell, .option-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 18px;
+            }
+            
+            h1 {
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>🔺 Pirámide Matemática</h1>
+        
+        <div class="header">
+            <div class="level-selector">
+                <button class="level-btn active" data-level="basico">Básico</button>
+                <button class="level-btn" data-level="medio">Medio</button>
+                <button class="level-btn" data-level="dificil">Difícil</button>
+                <button class="level-btn" data-level="experto">Experto</button>
+            </div>
+            <div class="info">
+                <div class="score">Puntos: <span id="score">0</span></div>
+                <div class="timer">⏱️ <span id="timer">0</span>s</div>
+            </div>
+        </div>
+
+        <div id="pyramid" class="pyramid"></div>
+        <div id="options" class="options"></div>
+        <div id="message" class="message"></div>
+        <button id="nextBtn" class="next-btn" style="display: none;">Siguiente Pirámide</button>
+    </div>
+
+    <script>
+        const levels = {
+            basico: { height: 3, maxNum: 10, emptyPercent: 0.3, options: 9 },
+            medio: { height: 4, maxNum: 20, emptyPercent: 0.5, options: 7 },
+            dificil: { height: 5, maxNum: 30, emptyPercent: 0.65, options: 6 },
+            experto: { height: 6, maxNum: 50, emptyPercent: 0.75, options: 5 }
+        };
+
+        let currentLevel = 'basico';
+        let score = 0;
+        let pyramid = [];
+        let operators = [];
+        let emptyCell = null;
+        let timerInterval;
+        let seconds = 0;
+
+        // Inicializar
+        document.querySelectorAll('.level-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentLevel = btn.dataset.level;
+                resetGame();
+            });
+        });
+
+        document.getElementById('nextBtn').addEventListener('click', generatePyramid);
+
+        function resetGame() {
+            score = 0;
+            seconds = 0;
+            updateScore();
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                seconds++;
+                document.getElementById('timer').textContent = seconds;
+            }, 1000);
+            generatePyramid();
+        }
+
+        function generatePyramid() {
+            const config = levels[currentLevel];
+            const height = config.height;
+            pyramid = [];
+            operators = [];
+
+            // Generar números base (última fila)
+            const baseRow = [];
+            for (let i = 0; i < height; i++) {
+                baseRow.push(Math.floor(Math.random() * config.maxNum) + 1);
+            }
+            pyramid.push(baseRow);
+
+            // Generar operadores para cada nivel (solo suma)
+            for (let i = 0; i < height - 1; i++) {
+                const ops = [];
+                for (let j = 0; j < height - 1 - i; j++) {
+                    ops.push('+');
+                }
+                operators.push(ops);
+            }
+
+            // Calcular el resto de la pirámide
+            for (let row = 1; row < height; row++) {
+                const newRow = [];
+                const prevRow = pyramid[row - 1];
+                const rowOps = operators[row - 1];
+                
+                for (let i = 0; i < prevRow.length - 1; i++) {
+                    if (rowOps[i] === '+') {
+                        newRow.push(prevRow[i] + prevRow[i + 1]);
+                    } else {
+                        newRow.push(prevRow[i] - prevRow[i + 1]);
+                    }
+                }
+                pyramid.push(newRow);
+            }
+
+            // Seleccionar celdas vacías según el porcentaje del nivel
+            const emptyCells = [];
+            const emptyPercent = config.emptyPercent;
+            
+            for (let row = 1; row < height; row++) {
+                for (let col = 0; col < pyramid[row].length; col++) {
+                    // No vaciar la punta de la pirámide
+                    if (row < height - 1 && Math.random() < emptyPercent) {
+                        emptyCells.push({ 
+                            row: row, 
+                            col: col, 
+                            value: pyramid[row][col] 
+                        });
+                    }
+                }
+            }
+            
+            // Asegurar al menos 2 celdas vacías
+            while (emptyCells.length < 2) {
+                const rowIndex = Math.floor(Math.random() * (height - 2)) + 1;
+                const colIndex = Math.floor(Math.random() * pyramid[rowIndex].length);
+                const exists = emptyCells.some(ec => ec.row === rowIndex && ec.col === colIndex);
+                if (!exists) {
+                    emptyCells.push({
+                        row: rowIndex,
+                        col: colIndex,
+                        value: pyramid[rowIndex][colIndex]
+                    });
+                }
+            }
+            
+            emptyCell = emptyCells;
+
+            renderPyramid();
+            generateOptions();
+            document.getElementById('message').textContent = '';
+            document.getElementById('nextBtn').style.display = 'none';
+        }
+
+        function renderPyramid() {
+            const pyramidEl = document.getElementById('pyramid');
+            pyramidEl.innerHTML = '';
+
+            for (let i = pyramid.length - 1; i >= 0; i--) {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'pyramid-row';
+
+                for (let j = 0; j < pyramid[i].length; j++) {
+                    const cell = document.createElement('div');
+                    
+                    // Verificar si esta celda está vacía
+                    const isEmpty = emptyCell.some(ec => ec.row === i && ec.col === j);
+                    
+                    if (isEmpty) {
+                        cell.className = 'cell empty';
+                        cell.dataset.row = i;
+                        cell.dataset.col = j;
+                        cell.addEventListener('click', () => selectCell(cell));
+                    } else {
+                        cell.className = 'cell filled';
+                        cell.textContent = pyramid[i][j];
+                    }
+                    
+                    rowDiv.appendChild(cell);
+
+                    // Agregar operador si no es el último de la fila
+                    if (j < pyramid[i].length - 1 && i > 0) {
+                        const opSpan = document.createElement('span');
+                        opSpan.className = 'operator';
+                        opSpan.textContent = operators[i - 1][j];
+                        rowDiv.appendChild(opSpan);
+                    }
+                }
+
+                pyramidEl.appendChild(rowDiv);
+            }
+        }
+
+        function generateOptions() {
+            const optionsEl = document.getElementById('options');
+            optionsEl.innerHTML = '';
+            
+            const config = levels[currentLevel];
+            
+            // Recopilar todos los valores correctos (pueden repetirse)
+            const allCorrectAnswers = emptyCell.map(ec => ec.value);
+            
+            // Usar Set solo para valores únicos necesarios
+            const uniqueCorrect = [...new Set(allCorrectAnswers)];
+            const options = new Set(uniqueCorrect);
+            
+            // Generar opciones incorrectas según el nivel
+            const maxOptions = config.options;
+            while (options.size < maxOptions) {
+                const wrongAnswer = Math.floor(Math.random() * config.maxNum * 3) + 1;
+                // Verificar que no esté en ninguna respuesta correcta
+                if (!allCorrectAnswers.includes(wrongAnswer)) {
+                    options.add(wrongAnswer);
+                }
+            }
+
+            // Mezclar y mostrar opciones
+            const optionsArray = Array.from(options).sort(() => Math.random() - 0.5);
+            
+            optionsArray.forEach(num => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = num;
+                
+                // Contar cuántas veces se necesita este número
+                const count = allCorrectAnswers.filter(val => val === num).length;
+                if (count > 0) {
+                    btn.dataset.usesRemaining = count;
+                }
+                
+                btn.addEventListener('click', () => checkAnswer(num, btn));
+                optionsEl.appendChild(btn);
+            });
+        }
+
+        let selectedCell = null;
+
+        function selectCell(cell) {
+            if (selectedCell) {
+                selectedCell.style.border = '3px solid #667eea';
+            }
+            selectedCell = cell;
+            cell.style.border = '3px solid #ff6b6b';
+        }
+
+        function checkAnswer(answer, btn) {
+            if (!selectedCell) return;
+
+            const row = parseInt(selectedCell.dataset.row);
+            const col = parseInt(selectedCell.dataset.col);
+            
+            // Encontrar el valor correcto para esta celda
+            const cellData = emptyCell.find(ec => ec.row === row && ec.col === col);
+            if (!cellData) return;
+
+            if (answer === cellData.value) {
+                selectedCell.textContent = answer;
+                selectedCell.classList.remove('empty');
+                selectedCell.classList.add('correct');
+                selectedCell.removeEventListener('click', () => selectCell(selectedCell));
+                
+                // Remover esta celda de la lista de vacías
+                emptyCell = emptyCell.filter(ec => !(ec.row === row && ec.col === col));
+                
+                score += 10;
+                updateScore();
+                
+                // Manejar usos restantes del botón
+                if (btn.dataset.usesRemaining) {
+                    const uses = parseInt(btn.dataset.usesRemaining);
+                    if (uses > 1) {
+                        btn.dataset.usesRemaining = uses - 1;
+                    } else {
+                        btn.disabled = true;
+                        btn.style.opacity = '0.3';
+                    }
+                } else {
+                    // Si no tiene usos definidos, deshabilitarlo
+                    btn.disabled = true;
+                    btn.style.opacity = '0.3';
+                }
+                
+                // Verificar si todas las celdas están completas
+                if (emptyCell.length === 0) {
+                    document.getElementById('message').textContent = '¡Pirámide completa! 🎉';
+                    setTimeout(() => {
+                        document.getElementById('nextBtn').style.display = 'block';
+                    }, 500);
+                } else {
+                    document.getElementById('message').textContent = `¡Correcto! Faltan ${emptyCell.length}`;
+                }
+                
+                selectedCell = null;
+                
+            } else {
+                selectedCell.classList.add('incorrect');
+                document.getElementById('message').textContent = '❌ Intenta de nuevo';
+                
+                setTimeout(() => {
+                    selectedCell.classList.remove('incorrect');
+                }, 800);
+            }
+        }
+
+        function updateScore() {
+            document.getElementById('score').textContent = score;
+        }
+
+        // Iniciar juego
+        resetGame();
+    </script>
+</body>
+</html>
