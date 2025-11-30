@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Línea Numérica - Juego Educativo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            max-width: 900px;
+            width: 100%;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .music-toggle {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: #667eea;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+        }
+
+        .music-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        .read-numbers-btn {
+            background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: clamp(16px, 3vw, 20px);
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 15px auto;
+            display: block;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+        }
+
+        .read-numbers-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .read-numbers-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: clamp(24px, 5vw, 36px);
+            margin-bottom: 10px;
+        }
+
+        .level-info {
+            font-size: clamp(16px, 3vw, 20px);
+            color: #764ba2;
+            font-weight: bold;
+        }
+
+        .number-line {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+            gap: 10px;
+            margin: 30px 0;
+            padding: 20px;
+            background: #f0f4ff;
+            border-radius: 15px;
+        }
+
+        .number-box {
+            aspect-ratio: 1;
+            border: 3px solid #667eea;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: clamp(20px, 4vw, 32px);
+            font-weight: bold;
+            color: #333;
+            background: white;
+            min-height: 60px;
+        }
+
+        .number-box.empty {
+            background: #fff9c4;
+            border: 3px dashed #ffa726;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .number-box.empty:hover {
+            transform: scale(1.05);
+            background: #fff59d;
+        }
+
+        .number-box.correct {
+            background: #c8e6c9;
+            border-color: #4caf50;
+            animation: bounce 0.5s;
+        }
+
+        .number-box.wrong {
+            background: #ffcdd2;
+            border-color: #f44336;
+            animation: shake 0.5s;
+        }
+
+        .options-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .option-btn {
+            width: 80px;
+            height: 80px;
+            border: none;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: clamp(24px, 5vw, 32px);
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .option-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .option-btn:active {
+            transform: translateY(0);
+        }
+
+        .option-btn.used {
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        .feedback {
+            text-align: center;
+            margin: 20px 0;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .emoji {
+            font-size: clamp(80px, 15vw, 120px);
+            animation: fadeIn 0.5s;
+        }
+
+        .message {
+            font-size: clamp(20px, 4vw, 28px);
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .next-btn {
+            background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: clamp(18px, 3vw, 24px);
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+        }
+
+        .next-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.5); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @media (max-width: 480px) {
+            .game-container {
+                padding: 15px;
+            }
+
+            .number-line {
+                gap: 8px;
+                padding: 15px;
+            }
+
+            .option-btn {
+                width: 70px;
+                height: 70px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <button class="music-toggle" id="musicToggle" onclick="toggleMusic()">🔊</button>
+            <h1>🔢 Línea Numérica</h1>
+            <div class="level-info">Nivel <span id="currentLevel">1</span> de 10</div>
+        </div>
+
+        <button class="read-numbers-btn" id="readBtn" onclick="readNumbers()">🔊 Escuchar números</button>
+
+        <div class="number-line" id="numberLine"></div>
+
+        <div class="options-container" id="optionsContainer"></div>
+
+        <div class="feedback" id="feedback"></div>
+    </div>
+
+    <script>
+        let currentLevel = 1;
+        let maxLevel = 10;
+        let missingPositions = [];
+        let correctAnswers = 0;
+        let rangeStart = 0;
+        let rangeEnd = 10;
+        let isReading = false;
+
+        // Música de fondo
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        let musicPlaying = true;
+        let oscillator = null;
+        let gainNode = null;
+
+        function createBackgroundMusic() {
+            if (oscillator) {
+                oscillator.stop();
+            }
+
+            oscillator = audioContext.createOscillator();
+            gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(262, audioContext.currentTime);
+            gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+            
+            const melody = [262, 294, 330, 349, 392, 349, 330, 294];
+            let noteIndex = 0;
+            
+            function playNote() {
+                if (musicPlaying && oscillator) {
+                    oscillator.frequency.setValueAtTime(melody[noteIndex], audioContext.currentTime);
+                    noteIndex = (noteIndex + 1) % melody.length;
+                    setTimeout(playNote, 500);
+                }
+            }
+            
+            oscillator.start();
+            playNote();
+        }
+
+        function toggleMusic() {
+            musicPlaying = !musicPlaying;
+            const btn = document.getElementById('musicToggle');
+            
+            if (musicPlaying) {
+                btn.textContent = '🔊';
+                createBackgroundMusic();
+            } else {
+                btn.textContent = '🔇';
+                if (oscillator) {
+                    oscillator.stop();
+                    oscillator = null;
+                }
+            }
+        }
+
+        function readNumbers() {
+            if (isReading) return;
+            
+            isReading = true;
+            const readBtn = document.getElementById('readBtn');
+            readBtn.disabled = true;
+            
+            const numbers = [];
+            for (let i = rangeStart; i <= rangeEnd; i++) {
+                numbers.push(i);
+            }
+            
+            let index = 0;
+            
+            function speakNext() {
+                if (index < numbers.length) {
+                    const utterance = new SpeechSynthesisUtterance(numbers[index].toString());
+                    utterance.lang = 'es-ES';
+                    utterance.rate = 0.8;
+                    utterance.pitch = 1.2;
+                    
+                    utterance.onend = () => {
+                        index++;
+                        setTimeout(speakNext, 300);
+                    };
+                    
+                    speechSynthesis.speak(utterance);
+                } else {
+                    isReading = false;
+                    readBtn.disabled = false;
+                }
+            }
+            
+            speakNext();
+        }
+
+        function initLevel() {
+            rangeStart = (currentLevel - 1) * 10;
+            rangeEnd = rangeStart + 10;
+            correctAnswers = 0;
+            
+            document.getElementById('currentLevel').textContent = currentLevel;
+            document.getElementById('feedback').innerHTML = '';
+            
+            // Generar posiciones faltantes (3 o 4 números aleatorios)
+            const numMissing = Math.random() < 0.5 ? 3 : 4;
+            missingPositions = [];
+            const numbers = [];
+            for (let i = rangeStart; i <= rangeEnd; i++) {
+                numbers.push(i);
+            }
+            
+            // Seleccionar posiciones aleatorias para que falten
+            while (missingPositions.length < numMissing) {
+                const randomIndex = Math.floor(Math.random() * numbers.length);
+                if (!missingPositions.includes(numbers[randomIndex])) {
+                    missingPositions.push(numbers[randomIndex]);
+                }
+            }
+            
+            createNumberLine();
+            createOptions();
+        }
+
+        function createNumberLine() {
+            const numberLine = document.getElementById('numberLine');
+            numberLine.innerHTML = '';
+            
+            for (let i = rangeStart; i <= rangeEnd; i++) {
+                const box = document.createElement('div');
+                box.className = 'number-box';
+                
+                if (missingPositions.includes(i)) {
+                    box.classList.add('empty');
+                    box.dataset.number = i;
+                    box.addEventListener('click', () => selectBox(box));
+                } else {
+                    box.textContent = i;
+                }
+                
+                numberLine.appendChild(box);
+            }
+        }
+
+        function createOptions() {
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+            
+            // Mezclar las opciones
+            const shuffled = [...missingPositions].sort(() => Math.random() - 0.5);
+            
+            shuffled.forEach(num => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = num;
+                btn.dataset.number = num;
+                btn.addEventListener('click', () => selectOption(btn));
+                container.appendChild(btn);
+            });
+        }
+
+        let selectedOption = null;
+        let selectedBox = null;
+
+        function selectOption(btn) {
+            if (btn.classList.contains('used')) return;
+            
+            // Deseleccionar opción anterior
+            document.querySelectorAll('.option-btn').forEach(b => {
+                b.style.border = 'none';
+            });
+            
+            selectedOption = btn;
+            btn.style.border = '4px solid #ffa726';
+        }
+
+        function selectBox(box) {
+            if (!selectedOption) return;
+            
+            const correctNumber = parseInt(box.dataset.number);
+            const selectedNumber = parseInt(selectedOption.dataset.number);
+            
+            if (correctNumber === selectedNumber) {
+                box.textContent = selectedNumber;
+                box.classList.remove('empty');
+                box.classList.add('correct');
+                selectedOption.classList.add('used');
+                correctAnswers++;
+                
+                if (correctAnswers === missingPositions.length) {
+                    setTimeout(() => showFeedback(true), 500);
+                }
+            } else {
+                box.classList.add('wrong');
+                setTimeout(() => {
+                    box.classList.remove('wrong');
+                }, 500);
+            }
+            
+            selectedOption.style.border = 'none';
+            selectedOption = null;
+        }
+
+        function showFeedback(isCorrect) {
+            const feedback = document.getElementById('feedback');
+            
+            if (isCorrect) {
+                feedback.innerHTML = `
+                    <div class="emoji">😊</div>
+                    <div class="message" style="color: #4caf50;">¡Excelente trabajo!</div>
+                    ${currentLevel < maxLevel ? '<button class="next-btn" onclick="nextLevel()">Siguiente Nivel</button>' : '<button class="next-btn" onclick="restartGame()">¡Jugar de nuevo!</button>'}
+                `;
+            } else {
+                feedback.innerHTML = `
+                    <div class="emoji">😢</div>
+                    <div class="message" style="color: #f44336;">Intenta de nuevo</div>
+                    <button class="next-btn" onclick="initLevel()">Reintentar</button>
+                `;
+            }
+        }
+
+        function nextLevel() {
+            if (currentLevel < maxLevel) {
+                currentLevel++;
+                initLevel();
+            }
+        }
+
+        function restartGame() {
+            currentLevel = 1;
+            initLevel();
+        }
+
+        // Iniciar el juego y la música
+        document.addEventListener('click', function initAudio() {
+            if (audioContext.state === 'suspended') {
+                audioContext.resume();
+            }
+            createBackgroundMusic();
+            document.removeEventListener('click', initAudio);
+        }, { once: true });
+
+        initLevel();
+    </script>
+</body>
+</html>

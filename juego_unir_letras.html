@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Une las Letras - Mayúsculas y Minúsculas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            touch-action: manipulation;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            max-width: 900px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 2em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .font-selector {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .font-option {
+            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 20px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+
+        .font-option.active {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            transform: scale(1.1);
+        }
+
+        .font-option:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .info {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #764ba2;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .game-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .column {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .column h2 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 5px;
+            font-size: 1.2em;
+        }
+
+        .letter-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 15px 10px;
+            border-radius: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            min-height: 70px;
+        }
+
+        .letter-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        .letter-card.selected {
+            background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+            transform: scale(1.05);
+        }
+
+        .letter-card.matched {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .letter-text {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            flex: 1;
+            font-family: Arial, sans-serif;
+        }
+
+        .letter-text.cursive {
+            font-family: 'Brush Script MT', 'Lucida Handwriting', 'Segoe Script', 'Apple Chancery', cursive;
+            font-style: italic;
+            font-weight: normal;
+        }
+
+        .sound-btn {
+            background: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 1.3em;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .sound-btn:hover {
+            transform: scale(1.1);
+            background: #ffe0e0;
+        }
+
+        .sound-btn:active {
+            transform: scale(0.95);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 20px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .message {
+            text-align: center;
+            font-size: 1.3em;
+            color: #667eea;
+            margin-top: 15px;
+            font-weight: bold;
+            min-height: 35px;
+        }
+
+        .success {
+            color: #28a745;
+            animation: bounce 0.5s;
+        }
+
+        .error {
+            color: #dc3545;
+            animation: shake 0.5s;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .celebration {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3em;
+            z-index: 1000;
+            animation: celebrate 1s;
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        @keyframes celebrate {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+            50% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.6em;
+                margin-bottom: 10px;
+            }
+
+            .font-selector {
+                gap: 8px;
+                margin-bottom: 15px;
+            }
+
+            .font-option {
+                padding: 10px 20px;
+                font-size: 0.9em;
+            }
+
+            .info {
+                font-size: 0.95em;
+                gap: 8px;
+            }
+
+            .game-area {
+                gap: 10px;
+            }
+
+            .column h2 {
+                font-size: 1em;
+            }
+
+            .letter-card {
+                padding: 12px 8px;
+                min-height: 65px;
+            }
+
+            .letter-text {
+                font-size: 2em;
+            }
+
+            .sound-btn {
+                width: 35px;
+                height: 35px;
+                font-size: 1.1em;
+            }
+
+            button {
+                padding: 10px 20px;
+                font-size: 0.9em;
+            }
+
+            .message {
+                font-size: 1.1em;
+            }
+
+            .celebration {
+                font-size: 2em;
+                padding: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px;
+            }
+
+            h1 {
+                font-size: 1.4em;
+            }
+
+            .font-option {
+                padding: 8px 15px;
+                font-size: 0.85em;
+            }
+
+            .letter-text {
+                font-size: 1.8em;
+            }
+
+            .sound-btn {
+                width: 32px;
+                height: 32px;
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Une las Letras 🎯</h1>
+        
+        <div class="font-selector">
+            <button class="font-option active" onclick="cambiarTipoLetra('imprenta')">🔤 Imprenta</button>
+            <button class="font-option" onclick="cambiarTipoLetra('cursiva')">✍️ Cursiva</button>
+        </div>
+        
+        <div class="info">
+            <div>📊 Nivel: <span id="nivel">1</span></div>
+            <div>⭐ Puntaje: <span id="puntaje">0</span></div>
+            <div>✅ Aciertos: <span id="aciertos">0</span>/5</div>
+        </div>
+
+        <div class="game-area">
+            <div class="column">
+                <h2>Mayúsculas</h2>
+                <div id="mayusculas"></div>
+            </div>
+
+            <div class="column">
+                <h2>Minúsculas</h2>
+                <div id="minusculas"></div>
+            </div>
+        </div>
+
+        <div class="message" id="mensaje"></div>
+
+        <div class="controls">
+            <button onclick="reiniciarNivel()">🔄 Reiniciar Nivel</button>
+            <button onclick="toggleMusic()">🎵 Música: <span id="musicStatus">ON</span></button>
+        </div>
+    </div>
+
+    <!-- Audio de fondo -->
+    <audio id="bgMusic" loop>
+        <source src="data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAADhAC7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7//////////////////////////////////////////////////////////////////8AAAAATGF2YzU4LjEzAAAAAAAAAAAAAAAAJAAAAAAAAAAAA4SxBqR4AAAAAAD/+xBkAA/wAABpAAAACAAADSAAAAETEFgGgAAACAAA0gAAABExBYBoAAA" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // Alfabeto completo
+        const alfabeto = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+        
+        // Estado del juego
+        let nivel = 1;
+        let puntaje = 0;
+        let aciertos = 0;
+        let letrasActuales = [];
+        let seleccionMayuscula = null;
+        let seleccionMinuscula = null;
+        let parejasCombinadas = new Set();
+        let musicEnabled = true;
+        let tipoLetra = 'imprenta'; // 'imprenta' o 'cursiva'
+
+        // Pronunciación de letras en español
+        const pronunciacion = {
+            'A': 'a', 'B': 'be', 'C': 'ce', 'D': 'de', 'E': 'e',
+            'F': 'efe', 'G': 'ge', 'H': 'ache', 'I': 'i', 'J': 'jota',
+            'K': 'ka', 'L': 'ele', 'M': 'eme', 'N': 'ene', 'Ñ': 'eñe',
+            'O': 'o', 'P': 'pe', 'Q': 'cu', 'R': 'erre', 'S': 'ese',
+            'T': 'te', 'U': 'u', 'V': 'uve', 'W': 'uve doble',
+            'X': 'equis', 'Y': 'i griega', 'Z': 'zeta'
+        };
+
+        // Inicializar juego
+        function iniciarJuego() {
+            generarLetrasNivel();
+            actualizarUI();
+            
+            // Intentar reproducir música de fondo
+            const bgMusic = document.getElementById('bgMusic');
+            bgMusic.volume = 0.3;
+            bgMusic.play().catch(e => console.log('Música requiere interacción del usuario'));
+        }
+
+        // Generar 5 letras aleatorias para el nivel
+        function generarLetrasNivel() {
+            const inicio = ((nivel - 1) * 5) % alfabeto.length;
+            let letrasDisponibles = [];
+            
+            // Tomar 5 letras, ciclando al inicio si es necesario
+            for (let i = 0; i < 5; i++) {
+                const indice = (inicio + i) % alfabeto.length;
+                letrasDisponibles.push(alfabeto[indice]);
+            }
+
+            letrasActuales = [...letrasDisponibles];
+            parejasCombinadas.clear();
+            aciertos = 0;
+            
+            renderizarLetras();
+        }
+
+        // Renderizar las letras en pantalla
+        function renderizarLetras() {
+            const mayusculasDiv = document.getElementById('mayusculas');
+            const minusculasDiv = document.getElementById('minusculas');
+            
+            mayusculasDiv.innerHTML = '';
+            minusculasDiv.innerHTML = '';
+
+            // Mezclar minúsculas para que no estén en el mismo orden
+            const minusculasMezcladas = [...letrasActuales].sort(() => Math.random() - 0.5);
+
+            // Crear cards de mayúsculas
+            letrasActuales.forEach(letra => {
+                const card = crearCard(letra, true);
+                mayusculasDiv.appendChild(card);
+            });
+
+            // Crear cards de minúsculas
+            minusculasMezcladas.forEach(letra => {
+                const card = crearCard(letra.toLowerCase(), false);
+                minusculasDiv.appendChild(card);
+            });
+        }
+
+        // Crear una tarjeta de letra
+        function crearCard(letra, esMayuscula) {
+            const card = document.createElement('div');
+            card.className = 'letter-card';
+            card.dataset.letra = letra.toUpperCase();
+            card.dataset.tipo = esMayuscula ? 'mayuscula' : 'minuscula';
+
+            const letraTexto = document.createElement('div');
+            letraTexto.className = 'letter-text';
+            if (tipoLetra === 'cursiva') {
+                letraTexto.classList.add('cursive');
+            }
+            letraTexto.textContent = letra;
+
+            const soundBtn = document.createElement('button');
+            soundBtn.className = 'sound-btn';
+            soundBtn.innerHTML = '🔊';
+            soundBtn.onclick = (e) => {
+                e.stopPropagation();
+                hablarLetra(letra.toUpperCase());
+            };
+
+            card.appendChild(letraTexto);
+            card.appendChild(soundBtn);
+
+            card.onclick = () => seleccionarCarta(card);
+
+            return card;
+        }
+
+        // Hablar la letra usando Web Speech API
+        function hablarLetra(letra) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(pronunciacion[letra]);
+                utterance.lang = 'es-ES';
+                utterance.rate = 0.8;
+                utterance.pitch = 1.2;
+                window.speechSynthesis.cancel();
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        // Seleccionar una carta
+        function seleccionarCarta(card) {
+            const letra = card.dataset.letra;
+            const tipo = card.dataset.tipo;
+
+            // Si ya está combinada, ignorar
+            if (parejasCombinadas.has(letra)) return;
+
+            if (tipo === 'mayuscula') {
+                // Deseleccionar anterior
+                if (seleccionMayuscula) {
+                    seleccionMayuscula.classList.remove('selected');
+                }
+                seleccionMayuscula = card;
+                card.classList.add('selected');
+            } else {
+                // Deseleccionar anterior
+                if (seleccionMinuscula) {
+                    seleccionMinuscula.classList.remove('selected');
+                }
+                seleccionMinuscula = card;
+                card.classList.add('selected');
+            }
+
+            // Verificar si hay un par seleccionado
+            if (seleccionMayuscula && seleccionMinuscula) {
+                verificarPareja();
+            }
+        }
+
+        // Verificar si la pareja es correcta
+        function verificarPareja() {
+            const letraMayuscula = seleccionMayuscula.dataset.letra;
+            const letraMinuscula = seleccionMinuscula.dataset.letra;
+
+            if (letraMayuscula === letraMinuscula) {
+                // ¡Correcto!
+                seleccionMayuscula.classList.add('matched');
+                seleccionMinuscula.classList.add('matched');
+                parejasCombinadas.add(letraMayuscula);
+                
+                aciertos++;
+                puntaje += 10;
+                
+                mostrarMensaje('¡Correcto! 🎉', 'success');
+                hablarLetra(letraMayuscula);
+                
+                // Verificar si completó el nivel
+                if (aciertos === 5) {
+                    setTimeout(() => {
+                        nivelCompletado();
+                    }, 1000);
+                }
+            } else {
+                // Incorrecto
+                mostrarMensaje('Intenta de nuevo 🤔', 'error');
+                
+                // Quitar selección después de un momento
+                setTimeout(() => {
+                    seleccionMayuscula.classList.remove('selected');
+                    seleccionMinuscula.classList.remove('selected');
+                }, 800);
+            }
+
+            // Limpiar selecciones
+            seleccionMayuscula = null;
+            seleccionMinuscula = null;
+            actualizarUI();
+        }
+
+        // Mostrar mensaje
+        function mostrarMensaje(texto, tipo) {
+            const mensaje = document.getElementById('mensaje');
+            mensaje.textContent = texto;
+            mensaje.className = `message ${tipo}`;
+            
+            setTimeout(() => {
+                mensaje.textContent = '';
+                mensaje.className = 'message';
+            }, 2000);
+        }
+
+        // Nivel completado
+        function nivelCompletado() {
+            // Celebración
+            const celebration = document.createElement('div');
+            celebration.className = 'celebration';
+            celebration.textContent = '🎊 ¡Nivel Completado! 🎊';
+            document.body.appendChild(celebration);
+
+            setTimeout(() => {
+                celebration.remove();
+            }, 2000);
+
+            // Bonus por completar nivel
+            puntaje += 50;
+            
+            // Siguiente nivel
+            setTimeout(() => {
+                nivel++;
+                
+                // Mensaje especial cada 5 niveles (cuando completa el alfabeto)
+                if (nivel % 6 === 1 && nivel > 1) {
+                    mostrarMensaje('🏆 ¡Completaste el alfabeto! 🏆', 'success');
+                }
+                
+                generarLetrasNivel();
+                actualizarUI();
+                mostrarMensaje(`¡Nivel ${nivel}! 🚀`, 'success');
+            }, 2500);
+        }
+
+        // Actualizar interfaz
+        function actualizarUI() {
+            document.getElementById('nivel').textContent = nivel;
+            document.getElementById('puntaje').textContent = puntaje;
+            document.getElementById('aciertos').textContent = aciertos;
+        }
+
+        // Reiniciar nivel actual
+        function reiniciarNivel() {
+            seleccionMayuscula = null;
+            seleccionMinuscula = null;
+            parejasCombinadas.clear();
+            aciertos = 0;
+            renderizarLetras();
+            actualizarUI();
+            mostrarMensaje('Nivel reiniciado', 'success');
+        }
+
+        // Cambiar tipo de letra
+        function cambiarTipoLetra(tipo) {
+            tipoLetra = tipo;
+            
+            // Actualizar botones activos
+            document.querySelectorAll('.font-option').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Re-renderizar letras con nuevo estilo
+            renderizarLetras();
+        }
+
+        // Toggle música
+        function toggleMusic() {
+            const bgMusic = document.getElementById('bgMusic');
+            const status = document.getElementById('musicStatus');
+            
+            musicEnabled = !musicEnabled;
+            
+            if (musicEnabled) {
+                bgMusic.play();
+                status.textContent = 'ON';
+            } else {
+                bgMusic.pause();
+                status.textContent = 'OFF';
+            }
+        }
+
+        // Iniciar al cargar
+        window.onload = iniciarJuego;
+    </script>
+</body>
+</html>
